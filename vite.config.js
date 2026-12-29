@@ -9,5 +9,7 @@ export default defineConfig({
     react(),
     ...(isReport ? [visualizer({ open: false, gzipSize: true, brotliSize: true })] : []),
   ],
-  base: "/"
+  base: "/",
+  // Phones from roughly 2019 onwards.
+  build: { target: ['es2019', 'chrome70', 'safari13', 'firefox68'], cssTarget: ['chrome70', 'safari13', 'firefox68'] }
 })

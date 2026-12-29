@@ -1,14 +1,13 @@
 # Ashwot Acharya
-**CS & Mathematics @ Kathmandu University**  
+**Researcher in machine learning, post-quantum cryptography and graph theory**  
 Kathmandu, Nepal  
 Email: ashwotacharya@gmail.com
 
-I build things to understand them — from scratch, in code.
+Current work: interpretability of small language models on Sudoku. Do they learn a general algorithm, and does it break as the grid grows?
 
 ## Stack
-- **Languages:** Python, Rust, C, Lua
+- **Languages:** Python, C, Haskell, JavaScript
 - **Math/ML:** NumPy, linear algebra, formal language theory, complex analysis
-- **Systems:** Linux kernel, evdev/uinput, USB HID, Proton/Steam
 - **Tools:** Git, Ollama, Neovim
 
 ## Projects
@@ -37,11 +36,10 @@ I build things to understand them — from scratch, in code.
    Repo: https://github.com/Ashwot-Acharya/Sudoku_SAT
 
 ## Research Papers
-1. **SAT Based Approach To Solving Sudoku**  
-   Authors: Ashwot Acharya, Bishesh Bohora, Supreme Chaudhary, Lakki Thapa  
-   Abstract: A SAT-based approach to solving generalized Sudoku by reducing the puzzle to a propositional formula in CNF, encoding the structural constraints into Boolean variables, and solving the DIMACS instances with a CDCL solver implemented in C alongside standard SAT solvers.  
-   PDF: /pdf/SAT.pdf  
-   Keywords: SAT, Sudoku, NP-complete, CNF, CDCL, DIMACS
+1. **Clue Patterns And Clue Density Matters: A Comparison of SAT-based And Backtracking Solvers On Sudoku Instances**  
+   Authors: Ashwot Acharya, Bishesh Bohora  
+   Preprint, Zenodo, 2026-12-13. DOI: https://doi.org/10.5281/zenodo.25146222  
+   PDF: /pdf/clue_pattern_density.pdf  
 
 2. **Working Principles of Proof Assistants and Formalization of some proofs in Agda**  
    Authors: Ashwot Acharya, Bishesh Bohora, Supreme Chaudhary  
@@ -61,4 +59,4 @@ I build things to understand them — from scratch, in code.
 - Twitter/X: https://x.com/ashwotacharya
 
 ## Research Interests
-Formal methods, type theory, SAT solving, computational learning theory, kernel-level security, and the intersection of mathematics and computer science.
+Machine learning interpretability, post-quantum cryptography, graph theory, formal methods and SAT solving.

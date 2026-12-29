@@ -1,38 +1,45 @@
+const repo = (name) => `https://github.com/Ashwot-Acharya/${name}`
+
 export const projects = [
   {
-    icon: 'shield',
-    title: "Multi-Agent-IDS",
-    desc: "Five-agent AI intrusion detection system for banking networks — TLS/JA3 fingerprinting, BiLSTM behavior modeling, and Isolation Forests fused into a single Composite Risk Score, mapped to Nepal Rastra Bank's cybersecurity framework",
-    link: "https://github.com/Ashwot-Acharya/Multi-Agent-IDS"
-  },
-   {
-    icon: 'bug',
-    title: "SysSec",
-    desc: "A kernel-level intrusion detection system that learns an application's normal Linux syscall 'grammar' via a Probabilistic Context-Free Grammar model, catching zero-days and reverse shells that signature-based tools miss",
-    link: "https://github.com/Ashwot-Acharya/SysSec"
+    title: 'SysSec',
+    kind: 'Intrusion detection in the kernel',
+    desc: "Learns the normal grammar of a program's Linux syscalls and flags sequences that don't parse. The grammar is induced with SEQUITUR, written from scratch, then scored as a probabilistic context-free grammar. Tested against remote code execution, path traversal, SSRF and reverse shells on a deliberately vulnerable Node.js server.",
+    link: repo('SysSec'),
   },
   {
-    icon: 'sync',
-    title: "MendelySync-Suit",
-    desc: "A browser extension, local SQLite-backed server, and React Native app that sync your Mendeley reference library locally for offline, on-the-go research",
-    link: "https://github.com/Ashwot-Acharya/MendelySync-Suit"
+    title: 'Multi-Agent IDS',
+    kind: 'Intrusion detection for banks',
+    desc: "Five agents watch a banking network, using TLS/JA3 fingerprints, a BiLSTM model of behaviour and isolation forests. Their findings combine into one risk score, mapped to Nepal Rastra Bank's cybersecurity framework.",
+    link: repo('Multi-Agent-IDS'),
   },
   {
-    icon: 'dna',
-    title: "SnapseX",
-    desc: "A bioinformatics platform that detects and classifies HTT gene CAG repeat expansions (via a custom CFG parser) to predict Huntington's disease risk, onset age, and drug binding interactions, with pedigree simulation and ESMFold-based protein accessibility scoring",
-    link: "https://github.com/Ashwot-Acharya/SnapseX"
+    title: 'Sudoku SAT',
+    kind: 'Constraint solving',
+    desc: 'Turns n²×n² Sudoku into Boolean satisfiability and solves it with my own CDCL solver in C, benchmarked against plain backtracking. The work grew into the preprint above.',
+    link: repo('Sudoku_SAT'),
   },
   {
-    icon: 'chart',
-    title: "Monte-carlo-Simulator",
-    desc: "A research-grade Markov Chain Monte Carlo simulator implementing Metropolis-Hastings with adaptive step sizing, R-hat and effective-sample-size diagnostics, and benchmark distributions like the Rosenbrock banana and Neal's funnel",
-    link: "https://github.com/Ashwot-Acharya/Monte-carlo-Simulator"
+    title: 'SnapseX',
+    kind: 'Bioinformatics',
+    desc: "Finds and classifies CAG repeat expansions in the HTT gene with a custom grammar parser, then estimates Huntington's disease risk and onset age. Includes pedigree simulation and protein accessibility scores from ESMFold.",
+    link: repo('SnapseX'),
   },
-   {
-    icon: 'grid',
-    title: "Sudoku_SAT",
-    desc: "Reduces generalized n²×n² Sudoku to Boolean Satisfiability — CNF encoding solved with a custom CDCL solver, benchmarked against classical backtracking",
-    link: "https://github.com/Ashwot-Acharya/Sudoku_SAT"
-  }
+  {
+    title: 'Monte Carlo Simulator',
+    kind: 'Statistics',
+    desc: "Metropolis–Hastings sampling with adaptive step sizes, R-hat and effective sample size diagnostics, and awkward test distributions such as the Rosenbrock banana and Neal's funnel.",
+    link: repo('Monte-carlo-Simulator'),
+  },
+  {
+    title: 'MendelySync',
+    kind: 'Research tooling',
+    desc: 'Keeps a Mendeley library readable offline and on a phone: a browser extension, a local SQLite server and a React Native app.',
+    link: repo('MendelySync-Suit'),
+  },
+  {
+    title: 'WFA–GNN',
+    kind: 'Side project, theory',
+    desc: 'Looking for formal links between weighted finite automata and graph neural networks, through spectral learning: fill a Hankel matrix, factor it with an SVD and read an automaton off the factors.',
+  },
 ]
