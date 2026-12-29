@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect x="2" y="2" width="28" height="28" rx="6" fill="#24273a" stroke="#8aadf4" stroke-width="2"/>
-  <text x="16" y="22" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#8aadf4" text-anchor="middle">AA</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#fff" d="M0 0h32v32H0z"/><path fill="none" stroke="#14110f" stroke-width="2.5" d="M9 22 16 9l7 13z"/><circle cx="16" cy="9" r="6" fill="#e0202b"/><circle cx="8" cy="23" r="5" fill="#fff" stroke="#14110f" stroke-width="2.5"/><circle cx="24" cy="23" r="5" fill="#14110f"/></svg>
