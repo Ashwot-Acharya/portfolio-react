@@ -7,8 +7,8 @@ const REST_MS = 2600
 const clamp = (x) => Math.max(0, Math.min(1, x))
 const ease = (x) => x * x * (3 - 2 * x)
 
-// Draws the grid as a network floating in 3D: every cell is a node, and lines arc over
-// from the filled cells the model weighs up before filling the ringed one. Drag to turn it.
+// Draws the grid as a network: every cell is a node, and lines show which filled cells
+// the model weighs up before filling the ringed one.
 // `control` is a ref the page calls into: train(), scrub(frame), show(size index).
 export default function Network({ model, control, onProgress }) {
   const ref = useRef(null)
@@ -20,9 +20,8 @@ export default function Network({ model, control, onProgress }) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const touch = matchMedia('(pointer: coarse)').matches
     const last = model.frames.length - 1
-    // Slow devices drop to a lighter mode: fewer pixels and no idle movement.
+    // Slow devices drop to a lighter mode: fewer pixels and fainter lines left out.
     let lite = false, slow = 0, dirty = true, styled = 0, colours = null
-    let yaw = -0.36, pitch = 0.56, drag = null, clock = 0
     let raf = 0, before = 0, visible = true, sent = '', width = 0, height = 0, look = -1
     // Set by begin() below.
     let frame = still ? last : 0, training = !still, tour = !still
@@ -77,29 +76,10 @@ export default function Network({ model, control, onProgress }) {
       const N = n * n
       const gap = 0.42
       const span = N + gap * (n - 1)
-      const swing = Math.sin(clock / 3200) * 0.16
-      // Crowded boards tilt less, to stay readable.
-      const lean = n > 3 ? 0.6 : 1
-      const a = (yaw + swing) * lean, b = pitch * lean
-      const cy = Math.cos(a), sy = Math.sin(a), cp = Math.cos(b), sp = Math.sin(b)
-      const flat = (k) => ((k + 0.5 + gap * Math.floor(k / n)) / span - 0.5) * 2
-      const raw = (x, y, z) => {
-        const x1 = x * cy + z * sy, z1 = z * cy - x * sy
-        const y1 = y * cp - z1 * sp, z2 = z1 * cp + y * sp
-        const k = 4.2 / (4.2 - z2)
-        return [x1 * k, y1 * k, k]
-      }
-      // Fit the turned board to the canvas, whatever the angle.
-      let wide = 0, tall = 0
-      for (const x of [-1, 1]) for (const y of [-1, 1]) { const q = raw(x, y, 0); wide = Math.max(wide, Math.abs(q[0])); tall = Math.max(tall, Math.abs(q[1])) }
-      const zoom = Math.min((width * 0.485) / wide, (height * 0.47) / tall)
-      const to = (x, y, z) => { const q = raw(x, y, z); return [width / 2 + q[0] * zoom, height / 2 + q[1] * zoom, q[2]] }
-      const cell = (i) => [flat(i % N), flat(Math.floor(i / N))]
-      const nodes = Array.from({ length: N * N }, (_, i) => to(...cell(i), 0))
-      // Discs must not touch when the board is seen at a slant.
-      const near = Math.min(Math.hypot(nodes[1][0] - nodes[0][0], nodes[1][1] - nodes[0][1]), Math.hypot(nodes[N][0] - nodes[0][0], nodes[N][1] - nodes[0][1]))
-      const unit = Math.min((2 / span) * zoom, near * 1.12)
-      return { N, unit, nodes, cell, to }
+      const unit = (Math.min(width, height) * 0.94) / span
+      const place = (k) => (k + 0.5 + gap * Math.floor(k / n) - span / 2) * unit
+      const nodes = Array.from({ length: N * N }, (_, i) => [width / 2 + place(i % N), height / 2 + place(Math.floor(i / N))])
+      return { N, unit, nodes }
     }
 
     const update = (dt) => {
@@ -126,7 +106,7 @@ export default function Network({ model, control, onProgress }) {
       }
     }
 
-    const active = () => training || pick || drag || grow < 1 || (tour && size < model.sizes.length - 1)
+    const active = () => training || pick || grow < 1 || (tour && size < model.sizes.length - 1)
 
     const draw = (now) => {
       raf = requestAnimationFrame(draw)
@@ -139,7 +119,6 @@ export default function Network({ model, control, onProgress }) {
         // Checked before the update too, so the very last step still gets drawn.
         if (active()) dirty = true
         update(dt)
-        if (!drag && !lite && !(touch && !active())) { clock += dt; dirty = true }
       }
       if (now < styled) dirty = true
       if (!dirty) return
@@ -152,7 +131,7 @@ export default function Network({ model, control, onProgress }) {
       }
       const [ink, bg, mark, onMark] = colours
       const n = model.sizes[size]
-      const { N, unit, nodes, cell, to } = scene(n)
+      const { N, unit, nodes } = scene(n)
       const { state } = game
       const { grid } = puzzle()
       const lo = model.frames[Math.floor(frame)].scores, hi = model.frames[Math.min(last, Math.floor(frame) + 1)].scores
@@ -162,19 +141,17 @@ export default function Network({ model, control, onProgress }) {
 
       if (asking >= 0) {
         const [x0, y0] = nodes[asking]
-        const [ax, ay] = cell(asking)
         const strongest = Math.max(...scores.slice(0, 15).map(Math.abs)) || 1
         for (let j = 0; j < N * N; j++) {
           if (j === asking || state[j] < 0) continue
           const w = Math.abs(scores[relation(n, asking, j)]) / strongest
           if (w < (lite || n > 3 ? 0.12 : 0.03)) continue
           const [x1, y1] = nodes[j]
-          const [bx, by] = cell(j)
-          // The line lifts off the board, higher the further it has to reach.
-          const [cx, cy] = to((ax + bx) / 2, (ay + by) / 2, 0.25 + Math.hypot(ax - bx, ay - by) * 0.55)
+          // Bow the line so it doesn't hide behind the cells in between.
+          const cx = (x0 + x1) / 2 - (y1 - y0) * 0.16, cy = (y0 + y1) / 2 + (x1 - x0) * 0.16
           ctx.strokeStyle = w > 0.35 ? mark : ink
           ctx.globalAlpha = (w > 0.35 ? 0.35 + 0.65 * w : 0.18 + w) * ease(grow)
-          ctx.lineWidth = Math.max(0.6, unit * 0.12 * w)
+          ctx.lineWidth = Math.max(0.6, unit * 0.13 * w)
           ctx.beginPath()
           ctx.moveTo(x1, y1)
           ctx.quadraticCurveTo(cx, cy, x0, y0)
@@ -184,20 +161,18 @@ export default function Network({ model, control, onProgress }) {
             ctx.globalAlpha = 1
             ctx.fillStyle = mark
             ctx.beginPath()
-            ctx.arc(r * r * x1 + 2 * r * s * cx + s * s * x0, r * r * y1 + 2 * r * s * cy + s * s * y0, unit * 0.1, 0, 7)
+            ctx.arc(r * r * x1 + 2 * r * s * cx + s * s * x0, r * r * y1 + 2 * r * s * cy + s * s * y0, unit * 0.085, 0, 7)
             ctx.fill()
           }
         }
         ctx.globalAlpha = 1
       }
 
-      const base = unit * 0.39 * (0.6 + 0.4 * ease(grow))
+      const R = unit * 0.39 * (0.6 + 0.4 * ease(grow))
       ctx.textAlign = 'center'
       ctx.textBaseline = 'alphabetic'
-      const order = nodes.map((_, i) => i).sort((a, b) => nodes[a][2] - nodes[b][2])
-      for (const i of order) {
-        const [x, y, k] = nodes[i]
-        const R = base * k
+      for (let i = 0; i < N * N; i++) {
+        const [x, y] = nodes[i]
         const given = grid[i] >= 0, has = state[i] >= 0, off = bad.has(i), now = i === asking
         ctx.beginPath()
         ctx.arc(x, y, R, 0, 7)
@@ -239,19 +214,8 @@ export default function Network({ model, control, onProgress }) {
       look = nodes.findIndex(([x, y]) => Math.hypot(x - e.clientX + box.left, y - e.clientY + box.top) < unit * 0.5)
       dirty = true
     }
-    const down = (e) => { drag = { x: e.clientX, y: e.clientY, far: 0 }; if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId) }
-    const move = (e) => {
-      if (!drag) { if (e.pointerType === 'mouse') find(e); return }
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y
-      drag = { x: e.clientX, y: e.clientY, far: drag.far + Math.abs(dx) + Math.abs(dy) }
-      yaw = Math.max(-1.1, Math.min(1.1, yaw + dx * 0.007))
-      pitch = Math.max(-1.05, Math.min(1.05, pitch - dy * 0.006))
-      dirty = true
-    }
-    const up = (e) => { if (drag && drag.far < 8) find(e); drag = null }
-    const cancel = () => { drag = null }
     const leave = () => { if (look >= 0) { look = -1; dirty = true } }
-    const events = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, pointerleave: leave }
+    const events = { pointerdown: find, pointermove: find, pointerleave: leave }
     Object.keys(events).forEach((k) => canvas.addEventListener(k, events[k]))
     // Colours fade when the visitor's theme arrives, so keep redrawing for a moment.
     const theme = new MutationObserver(() => { styled = performance.now() + 700 })

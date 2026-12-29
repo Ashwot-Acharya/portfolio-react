@@ -81,7 +81,7 @@ function Hero({ phone }) {
           <p className="rule">
             {phone
               ? <>This tiny neural network is learning Sudoku from 4×4 grids. <b>Will it still work on bigger ones?</b></>
-              : <>This tiny neural network is learning Sudoku from 4×4 grids, without being told the rules. The lines show which cells it looks at; drag to turn it. <b>Will it still work on bigger grids?</b></>}
+              : <>This tiny neural network is learning Sudoku from 4×4 grids, without being told the rules. The lines show which cells it looks at. <b>Will it still work on bigger grids?</b></>}
           </p>
           <p className="status">{narrate(model, progress)}</p>
           <div className="scores" role="group" aria-label="Cells filled correctly at each grid size. Choose one to watch it.">
